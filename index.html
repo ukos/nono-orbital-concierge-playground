@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>ORBITAL CONCIERGE — Check-In Between Stars</title>
+<link rel="icon" type="image/png" sizes="32x32" href="orbital-concierge-icon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="orbital-concierge-icon-180.png" />
+<style>
+  :root {
+    --mint: #89c7bc;
+    --mint-dark: #4f8f86;
+    --walnut: #5c3d28;
+    --cream: #f4ead5;
+    --brass: #c99d4d;
+    --navy: #14212e;
+    --amber: #f2a949;
+    --coral: #d9624c;
+    --ink: #1e2324;
+    --ok: #2da677;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #101820;
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 14px;
+    transition: background .4s ease;
+  }
+  body.night { background: #0a1018; }
+  .shell {
+    width: min(1120px, 100%);
+    background: var(--cream);
+    border: 4px solid var(--mint-dark);
+    border-radius: 16px;
+    padding: 14px;
+    display: grid;
+    gap: 12px;
+    box-shadow: 0 22px 48px rgba(0,0,0,.5);
+    transition: background .4s ease, color .4s ease, border-color .4s ease;
+  }
+  body.night .shell {
+    background: #182330;
+    color: #efe4ce;
+    border-color: var(--brass);
+  }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 2px solid rgba(0,0,0,.15);
+    padding-bottom: 10px;
+  }
+  body.night .topbar { border-bottom-color: rgba(255,255,255,.14); }
+  .title h1 { margin: 0; font-size: 20px; letter-spacing: .07em; }
+  .title small { opacity: .72; letter-spacing: .12em; font-size: 11px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select, button {
+    font: inherit;
+    font-size: 13px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 6px 10px;
+    background: #fffaf0;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button.primary { background: var(--coral); color: #fff; font-weight: 700; }
+  button.mint { background: var(--mint-dark); color: #fff; font-weight: 700; }
+  button.amber { background: var(--amber); color: #1e1810; font-weight: 700; }
+  button.active { background: var(--brass); color: #1b1710; font-weight: 700; }
+  button:disabled { opacity: .45; cursor: default; }
+
+  .flap-board {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    background: #191d1f;
+    color: #f6e7c5;
+    padding: 10px;
+    border-radius: 10px;
+    border: 2px solid var(--brass);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .flap {
+    background: #272d30;
+    border: 1px solid #444d52;
+    border-radius: 6px;
+    padding: 6px 8px;
+    text-align: center;
+  }
+  .flap .k { font-size: 10px; opacity: .72; letter-spacing: .1em; }
+  .flap .v { font-size: 16px; font-weight: 700; color: var(--amber); }
+
+  .day-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 12px;
+  }
+  .panel {
+    background: rgba(255,255,255,.55);
+    border: 2px solid #b5a688;
+    border-radius: 12px;
+    padding: 12px;
+  }
+  body.night .panel {
+    background: rgba(255,255,255,.06);
+    border-color: rgba(201,157,77,.45);
+  }
+  .panel h2 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .guest-list { display: grid; gap: 8px; }
+  .guest-card {
+    background: #fff8ea;
+    color: var(--ink);
+    border: 2px solid var(--walnut);
+    border-radius: 10px;
+    padding: 9px 10px;
+    cursor: pointer;
+  }
+  .guest-card.task { border-style: dashed; background: #fdf3df; }
+  .guest-card.selected {
+    background: #dff2ee;
+    border-color: var(--mint-dark);
+    outline: 3px solid var(--mint);
+  }
+  .guest-head { display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; }
+  .tag {
+    display: inline-block;
+    background: var(--walnut);
+    color: #f7eedb;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    margin-top: 4px;
+  }
+  .patience-bg { height: 7px; background: #ddd1b8; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  .patience-fill { height: 100%; background: var(--ok); transition: width .2s linear; }
+  .waiting-note { font-size: 12px; opacity: .75; margin-top: 8px; }
+
+  .room-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .room-btn {
+    text-align: left;
+    padding: 10px;
+    border-radius: 10px;
+    border: 2px solid var(--walnut);
+    background: #f9f3e6;
+    display: grid;
+    gap: 4px;
+  }
+  .room-btn.occupied { opacity: .55; background: #d8cfc0; }
+  .room-btn strong { font-size: 14px; }
+  .util-row { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .task-actions { display: grid; gap: 8px; margin-top: 4px; }
+  .task-actions button { text-align: left; padding: 10px 12px; }
+
+  .night-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 12px;
+  }
+  .dialogue-box {
+    background: #0f1822;
+    border: 2px solid var(--brass);
+    border-radius: 12px;
+    padding: 14px;
+    color: #f5ebd4;
+    display: grid;
+    gap: 12px;
+  }
+  .speaker { color: var(--mint); font-weight: 700; font-size: 14px; }
+  .line { font-size: 16px; line-height: 1.6; min-height: 60px; }
+  .choices { display: grid; gap: 8px; }
+  .choices button {
+    text-align: left;
+    background: #203142;
+    color: #f5ebd4;
+    border-color: var(--mint-dark);
+    padding: 10px 12px;
+  }
+  .choices button:hover { background: #2c4358; }
+  .props-box { display: grid; gap: 10px; align-content: start; }
+  .prop-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rapport-bar { height: 12px; background: #2b3845; border-radius: 999px; overflow: hidden; border: 1px solid var(--brass); }
+  .rapport-fill { height: 100%; background: var(--amber); transition: width .25s ease; }
+
+  .status-bar {
+    background: rgba(0,0,0,.08);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  body.night .status-bar { background: rgba(255,255,255,.08); }
+  .lobby-strip {
+    height: 150px;
+    border-radius: 12px;
+    border: 2px solid var(--brass);
+    background-size: cover;
+    background-position: center 38%;
+  }
+  .gimg { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; object-position: top; flex: none; border: 1px solid var(--walnut); }
+  .guest-flex { display: flex; gap: 9px; align-items: flex-start; }
+  .room-img { width: 100%; height: 62px; object-fit: cover; border-radius: 6px; }
+  .task-img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+  .night-portrait { width: 100%; height: 210px; object-fit: cover; object-position: top; border-radius: 10px; border: 1px solid var(--brass); }
+  .prop-img { height: 52px; width: 52px; object-fit: cover; border-radius: 8px; border: 1px solid var(--brass); vertical-align: middle; margin-right: 8px; }
+  .hidden { display: none !important; }
+  .version { font-size: 11px; opacity: .6; text-align: right; }
+
+  /* Title screen (standard v1.1, landscape two-pane) */
+  .title-screen {
+    position: fixed;
+    inset: 0;
+    background: #101c29 url('assets/orbital-lobby-day.jpg') center / cover no-repeat;
+    box-shadow: inset 0 0 0 999px rgba(10,16,24,.45);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(env(safe-area-inset-top, 0px) + 20px) 20px 20px;
+  }
+  .title-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    width: min(880px, 100%);
+    align-items: center;
+  }
+  .title-logo img {
+    width: 100%;
+    max-height: 62vh;
+    object-fit: contain;
+    border-radius: 12px;
+  }
+  .title-menu { display: grid; gap: 12px; align-content: center; }
+  .title-menu button {
+    height: 56px;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .title-menu .sub-row { display: flex; gap: 8px; }
+  .title-menu .sub-row button { flex: 1; height: 44px; font-size: 13px; }
+  .gate-note { color: #f4ead5; font-size: 12px; opacity: .85; min-height: 18px; text-align: center; }
+
+  .modal-back {
+    position: fixed;
+    inset: 0;
+    background: rgba(6,10,14,.72);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal {
+    background: var(--cream);
+    color: var(--ink);
+    border: 3px solid var(--walnut);
+    border-radius: 12px;
+    padding: 20px;
+    width: min(420px, 100%);
+    display: grid;
+    gap: 14px;
+    text-align: center;
+  }
+  .modal .row { display: flex; gap: 8px; }
+  .modal .row button { flex: 1; height: 48px; font-weight: 700; }
+
+  .over-screen {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,8,8,.9);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #f4ead5;
+    text-align: center;
+  }
+  .over-inner { display: grid; gap: 14px; justify-items: center; }
+  .over-inner button { height: 52px; padding: 0 28px; font-weight: 700; }
+
+  @media (max-width: 820px) {
+    .flap-board { grid-template-columns: repeat(3, 1fr); }
+    .day-grid, .night-grid { grid-template-columns: 1fr; }
+    .title-inner { grid-template-columns: 1fr; gap: 14px; overflow-y: auto; }
+    .title-logo img { max-height: 40vh; }
+  }
+</style>
+</head>
+<body>
+<div id="titleScreen" class="title-screen">
+  <div class="title-inner">
+    <div class="title-logo">
+      <img src="orbital-concierge-logo.jpg" alt="ORBITAL CONCIERGE — Check-In Between Stars" />
+    </div>
+    <div class="title-menu">
+      <button id="startNewBtn">はじめから</button>
+      <button id="startContinueBtn" class="hidden">つづきから</button>
+      <div class="sub-row">
+        <button id="bgmBtn" class="active">BGM: ON</button>
+        <button id="sfxBtnTitle" class="active">SFX: ON</button>
+      </div>
+      <div id="gateNote" class="gate-note"></div>
+      <div class="version" style="color:#f4ead5;">ORBITAL CONCIERGE v0.1</div>
+    </div>
+  </div>
+</div>
+
+<div id="overScreen" class="over-screen hidden">
+  <div class="over-inner">
+    <h2 id="overTitle">営業終了</h2>
+    <p id="overText"></p>
+    <button id="overBtn" class="primary">この泊をやり直す</button>
+  </div>
+</div>
+
+<div id="modalBack" class="modal-back hidden">
+  <div class="modal">
+    <p id="modalText"></p>
+    <div class="row">
+      <button id="modalYes" class="primary">はい</button>
+      <button id="modalNo">やめる</button>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+  <div class="topbar">
+    <div class="title">
+      <h1>ORBITAL CONCIERGE</h1>
+      <small>CHECK-IN BETWEEN STARS — DAY OPS &amp; NIGHT LOUNGE</small>
+    </div>
+    <div class="actions">
+      <select id="daySelect"></select>
+      <button id="skipNightBtn" class="amber">SKIP TO NIGHT</button>
+      <button id="bgmBtnGame">BGM: ON</button>
+      <button id="sfxBtn" class="active">SFX: ON</button>
+      <button id="resetBtn">RESET</button>
+    </div>
+  </div>
+
+  <div class="flap-board">
+    <div class="flap"><div class="k">DAY</div><div id="hudDay" class="v">1</div></div>
+    <div class="flap"><div class="k">SHIFT</div><div id="hudShift" class="v">DAY</div></div>
+    <div class="flap"><div class="k">SHUTTLE</div><div id="hudShuttle" class="v">--</div></div>
+    <div class="flap"><div class="k">REPUTATION</div><div id="hudRep" class="v">60</div></div>
+    <div class="flap"><div class="k">OCCUPANCY</div><div id="hudOcc" class="v">0%</div></div>
+    <div class="flap"><div class="k">BUDGET</div><div id="hudBudget" class="v">500 CR</div></div>
+  </div>
+
+  <div id="lobbyStrip" class="lobby-strip"></div>
+
+  <div id="dayView" class="day-grid">
+    <div class="panel">
+      <h2>Check-In Queue (対応中 最大3件)</h2>
+      <div id="guestList" class="guest-list"></div>
+      <div id="waitingNote" class="waiting-note"></div>
+    </div>
+    <div class="panel">
+      <h2 id="rightTitle">Orbital Suites (客室へ割当)</h2>
+      <div id="roomGrid" class="room-grid"></div>
+      <div id="utilRow" class="util-row">
+        <button id="priorityBtn" class="mint">優先案内 (-20 CR / 忍耐 +10s)</button>
+        <button id="compBtn" class="mint">遅延補償 (-40 CR / 忍耐 +15s / REP +1)</button>
+      </div>
+      <div id="taskActions" class="task-actions hidden"></div>
+    </div>
+  </div>
+
+  <div id="nightView" class="night-grid hidden">
+    <div class="dialogue-box">
+      <img id="nightPortrait" class="night-portrait" alt="夜の客" />
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span id="nightSpeaker" class="speaker"></span>
+        <span id="rapportLabel" style="font-size:12px;color:#f2a949;font-weight:700;">RAPPORT 0 / 60</span>
+      </div>
+      <div class="rapport-bar"><div id="rapportFill" class="rapport-fill" style="width:0%;"></div></div>
+      <div id="nightText" class="line"></div>
+      <div id="nightChoices" class="choices"></div>
+    </div>
+    <div class="panel props-box">
+      <h2>Midnight Counter</h2>
+      <div>
+        <div style="font-size:12px;margin-bottom:6px;opacity:.85;"><img class="prop-img" src="assets/orbital-prop-coffee.jpg" alt="" />COFFEE (濃さ × 甘さ)</div>
+        <div id="coffeeStrength" class="prop-group"></div>
+        <div id="coffeeSweet" class="prop-group" style="margin-top:6px;"></div>
+        <div style="margin-top:8px;"><button id="serveCoffeeBtn" class="amber">コーヒーを淹れる</button></div>
+      </div>
+      <div>
+        <div style="font-size:12px;margin-bottom:6px;opacity:.85;"><img class="prop-img" src="assets/orbital-prop-radio.jpg" alt="" />RADIO (3チャンネル選曲)</div>
+        <div id="radioGroup" class="prop-group"></div>
+      </div>
+      <div id="secretBox" style="font-size:12px;line-height:1.5;opacity:.9;border-top:1px solid rgba(255,255,255,.15);padding-top:8px;">
+        秘密ログ: 未解放
+      </div>
+      <div id="nextDayRow" class="hidden">
+        <button id="nextDayBtn" class="primary" style="width:100%;height:48px;">翌朝へ（次の泊）</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span id="statusText">宿泊客を選んで、希望タグに合う客室へ案内してください。</span>
+    <span id="logCount">SECRETS: 0</span>
+  </div>
+  <div class="version">ORBITAL CONCIERGE v0.1</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'orbital_concierge_save_v1';
+const $ = id => document.getElementById(id);
+
+const ROOMS = [
+  { id: 'r101', label: 'ROOM 101', tags: ['quiet'], img: 'assets/orbital-room-101.jpg' },
+  { id: 'r102', label: 'ROOM 102', tags: ['view'], img: 'assets/orbital-room-102.jpg' },
+  { id: 'r201', label: 'SUITE 201', tags: ['suite', 'view'], img: 'assets/orbital-room-201.jpg' },
+  { id: 'r202', label: 'ROOM 202', tags: ['quiet'], img: 'assets/orbital-room-202.jpg' },
+  { id: 'r301', label: 'ROOM 301', tags: ['quiet', 'view'], img: 'assets/orbital-room-301.jpg' },
+  { id: 'r302', label: 'SUITE 302', tags: ['suite'], img: 'assets/orbital-room-302.jpg' }
+];
+
+const DAYS = [
+  {
+    id: 'day_001_apollo_diplomat', day: 1, title: '第1夜：眠れない外交官',
+    shuttle: 'OS-7 DELAY',
+    events: [
+      { kind: 'checkin', id: 'ev1', guestName: '外交官・ヴァンス', img: 'assets/orbital-guest-vance.jpg', requestTag: 'quiet', patienceSec: 34, rewardBudget: 120, rewardRep: 8, penaltyRep: -8 },
+      { kind: 'checkin', id: 'ev2', guestName: '宝石商・エレナ', img: 'assets/orbital-guest-elena.jpg', requestTag: 'view', patienceSec: 30, rewardBudget: 140, rewardRep: 9, penaltyRep: -9 },
+      { kind: 'task', id: 't1', title: 'シャトル OS-7 の遅延対応', img: 'assets/orbital-shuttle.jpg', patienceSec: 48, penaltyRep: -5,
+        actions: [
+          { label: '補償クーポンを発行する', detail: '-40 CR / 全員の忍耐 +12s / REP +1', cost: 40, rep: 1, patienceAll: 12 },
+          { label: '案内板と館内放送で丁寧に知らせる', detail: 'REP +2', cost: 0, rep: 2 },
+          { label: '様子を見る', detail: 'REP -3', cost: 0, rep: -3 }
+        ] },
+      { kind: 'checkin', id: 'ev3', guestName: '映画監督・ケン', img: 'assets/orbital-guest-ken.jpg', requestTag: 'suite', patienceSec: 28, rewardBudget: 200, rewardRep: 12, penaltyRep: -10 },
+      { kind: 'checkin', id: 'ev4', guestName: '学者・ハル', img: 'assets/orbital-guest-haru.jpg', requestTag: 'quiet', patienceSec: 32, rewardBudget: 110, rewardRep: 7, penaltyRep: -7 },
+      { kind: 'task', id: 't2', title: 'ルームサービス：SUITE 201 へ夕食を', img: 'assets/orbital-bellboy-robot.jpg', patienceSec: 44, penaltyRep: -4,
+        actions: [
+          { label: '自分で届ける', detail: 'REP +4 / 予算 +30 CR', cost: 0, rep: 4, budget: 30 },
+          { label: 'ベルボーイ・ロボに任せる', detail: '-10 CR / REP +2', cost: 10, rep: 2 },
+          { label: '後回しにする', detail: 'REP -2', cost: 0, rep: -2 }
+        ] },
+      { kind: 'checkin', id: 'ev5', guestName: '映画スター・ルナ', img: 'assets/orbital-guest-luna.jpg', requestTag: 'view', patienceSec: 26, rewardBudget: 160, rewardRep: 10, penaltyRep: -10 }
+    ],
+    nightEpisode: {
+      guestName: '外交官・ヴァンス', img: 'assets/orbital-guest-vance-night.jpg',
+      preferredCoffee: 'black', preferredRadio: 'jazz_noir', rapportGoal: 60,
+      nodes: [
+        { id: 'start', text: '「地球の夜明けをこの窓から見るのは、もう十年ぶりだな。……君も、眠れないのか？」', choices: [
+          { label: '少し間を置いて、コーヒーを差し出す', rapportDelta: 15, next: 'n_open' },
+          { label: '「シャトルの遅延、申し訳ございません」', rapportDelta: 5, next: 'n_guard' } ] },
+        { id: 'n_open', text: '「ふっ、いい手際だ。……実は今度の条約、署名するたびに誰かの名前が地図から消える気がしてね。」', choices: [
+          { label: '「消さないための署名はありますか」', rapportDelta: 20, next: 'n_end' },
+          { label: '静かにうなずいてラジオの音量を少し下げる', rapportDelta: 15, next: 'n_end' } ] },
+        { id: 'n_guard', text: '「仕事熱心だな。いや、謝らなくていい。遅れてくれたおかげで、こうして静かな夜に当たった。」', choices: [
+          { label: '「もう一杯、いかがですか」', rapportDelta: 15, next: 'n_end' },
+          { label: '「地球の青い線、今夜は綺麗です」', rapportDelta: 15, next: 'n_end' } ] },
+        { id: 'n_end', text: '「……ありがとう。明日の朝、少しだけ誠実に話せそうだ。おやすみ、コンシェルジュ。」', choices: [] }
+      ],
+      secretUnlock: { logId: 'log_vance_treaty', text: 'ヴァンスは翌朝の会議で、廃軌道の小規模コロニーを保護区へ残す修正案を提出した。', bonusRep: 10 }
+    }
+  },
+  {
+    id: 'day_002_horizon_pilot', day: 2, title: '第2夜：引退前の連絡船長',
+    shuttle: 'OS-3 ON TIME',
+    events: [
+      { kind: 'checkin', id: 'ev1', guestName: '船長・ミライ', img: 'assets/orbital-guest-mirai.jpg', requestTag: 'view', patienceSec: 32, rewardBudget: 130, rewardRep: 8, penaltyRep: -8 },
+      { kind: 'checkin', id: 'ev2', guestName: '音楽家・ソラ', img: 'assets/orbital-guest-sora.jpg', requestTag: 'quiet', patienceSec: 30, rewardBudget: 120, rewardRep: 8, penaltyRep: -8 },
+      { kind: 'task', id: 't1', title: '館内トラブル：エアロック警報の誤作動', img: 'assets/orbital-prop-bell.jpg', patienceSec: 46, penaltyRep: -5,
+        actions: [
+          { label: '技術係を呼んで点検する', detail: '-30 CR / REP +3', cost: 30, rep: 3 },
+          { label: '自分で確認に行く', detail: 'REP +2 / 全員の忍耐 -5s', cost: 0, rep: 2, patienceAll: -5 },
+          { label: '誤作動として様子を見る', detail: 'REP -4', cost: 0, rep: -4 }
+        ] },
+      { kind: 'checkin', id: 'ev3', guestName: '建築家・リオ', img: 'assets/orbital-guest-rio.jpg', requestTag: 'suite', patienceSec: 28, rewardBudget: 210, rewardRep: 12, penaltyRep: -10 },
+      { kind: 'checkin', id: 'ev4', guestName: '科学者・イオ', img: 'assets/orbital-guest-io.jpg', requestTag: 'quiet', patienceSec: 32, rewardBudget: 115, rewardRep: 7, penaltyRep: -7 },
+      { kind: 'task', id: 't2', title: 'ルームサービス：ROOM 102 へ毛布と紅茶を', img: 'assets/orbital-bellboy-robot.jpg', patienceSec: 44, penaltyRep: -4,
+        actions: [
+          { label: '自分で届ける', detail: 'REP +3 / 予算 +25 CR', cost: 0, rep: 3, budget: 25 },
+          { label: 'ベルボーイ・ロボに任せる', detail: '-10 CR / REP +2', cost: 10, rep: 2 },
+          { label: '後回しにする', detail: 'REP -2', cost: 0, rep: -2 }
+        ] }
+    ],
+    nightEpisode: {
+      guestName: '船長・ミライ', img: 'assets/orbital-guest-mirai-night.jpg',
+      preferredCoffee: 'sweet', preferredRadio: 'lounge', rapportGoal: 60,
+      nodes: [
+        { id: 'start', text: '「あと1往復で、この路線も最後さ。地上に降りたら、こんなに大きな窓はなくなるんだろうな。」', choices: [
+          { label: '「一番好きな便は、いつでしたか？」', rapportDelta: 18, next: 'n_mem' },
+          { label: '「いつでも戻って来られますよ」', rapportDelta: 10, next: 'n_mem' } ] },
+        { id: 'n_mem', text: '「20年前の冬、吹雪で誰も見送りに来なかった夜。それでもここの案内板だけは灯ってた。」', choices: [
+          { label: '「今夜も、同じように灯しておきます」', rapportDelta: 20, next: 'n_end' },
+          { label: '甘いコーヒーをもう一口すすめる', rapportDelta: 14, next: 'n_end' } ] },
+        { id: 'n_end', text: '「……やっぱり、このホテルを選んでよかったよ。また地上から手紙を書くさ。」', choices: [] }
+      ],
+      secretUnlock: { logId: 'log_mirai_flapboard', text: 'ミライは退職後、地上ターミナルの時計台に旧式フラップ案内板を寄贈した。', bonusRep: 12 }
+    }
+  }
+];
+
+const RADIO_CHANNELS = [
+  { id: 'jazz_noir', label: 'Jazz Noir' },
+  { id: 'lounge', label: 'Space Lounge' },
+  { id: 'rain', label: 'Static Rain' }
+];
+const COFFEE_ID = { 'strong|none': 'black', 'normal|none': 'mild', 'normal|sweet': 'sweet', 'strong|sweet': 'strong_sweet' };
+
+/* ---------- Audio: SFX (nono-sfx style) + generative BGM ---------- */
+let actx = null;
+function audioEnsure() {
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+let sfxOn = true;
+function tone(freq, dur, type, gain, when) {
+  if (!sfxOn && !when) return;
+  const c = audioEnsure(); if (!c) return;
+  const t = when || c.currentTime;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'triangle'; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(gain || 0.05, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur);
+}
+const SFX = {
+  bell: () => { tone(880, .25, 'sine', .07); setTimeout(() => tone(1320, .35, 'sine', .05), 70); },
+  flap: () => tone(320, .03, 'square', .03),
+  pour: () => tone(440, .14, 'triangle', .05),
+  good: () => { tone(660, .12, 'sine', .05); setTimeout(() => tone(990, .2, 'sine', .05), 90); },
+  fail: () => tone(180, .2, 'sawtooth', .045)
+};
+let bgmOn = true, bgmTimer = null, bgmStep = 0;
+function bgmNote(freq, dur, type, gain, t) {
+  const c = audioEnsure(); if (!c) return;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(gain, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur);
+}
+function bgmTick() {
+  if (!bgmOn || !actx) return;
+  const night = document.body.classList.contains('night');
+  const t = actx.currentTime + 0.05;
+  const stepDur = night ? 0.85 : 0.5;
+  const scale = night ? [220, 261.6, 329.6, 392, 440] : [261.6, 329.6, 392, 523.3, 587.3];
+  if (bgmStep % 4 === 0) bgmNote(night ? 110 : 130.8, stepDur * 3.5, 'sine', 0.05, t);
+  if (!night || bgmStep % 2 === 0) {
+    const f = scale[Math.floor(Math.random() * scale.length)];
+    bgmNote(f, stepDur * 1.6, night ? 'sine' : 'triangle', night ? 0.035 : 0.028, t);
+  }
+  bgmStep++;
+  bgmTimer = setTimeout(bgmTick, (night ? 850 : 500));
+}
+function bgmStart() { if (!bgmOn) return; audioEnsure(); if (!bgmTimer) { bgmStep = 0; bgmTick(); } }
+function bgmStop() { if (bgmTimer) { clearTimeout(bgmTimer); bgmTimer = null; } }
+
+/* ---------- State ---------- */
+function loadSave() {
+  try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (s && Array.isArray(s.secrets)) return { secrets: s.secrets, lastDayIdx: s.lastDayIdx || 0, clearedDays: s.clearedDays || [] }; } catch (e) {}
+  return { secrets: [], lastDayIdx: 0, clearedDays: [] };
+}
+let saveData = loadSave();
+function persistSave() { saveData.lastDayIdx = dayIdx; localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); }
+function hasProgress() { return saveData.secrets.length > 0 || saveData.clearedDays.length > 0 || saveData.lastDayIdx > 0; }
+
+let dayIdx = Math.min(saveData.lastDayIdx || 0, DAYS.length - 1);
+let shift = 'DAY';
+let rep = 60, budget = 500;
+let queue = [];           // remaining events (visible = first 3)
+let occupied = new Set();
+let selectedId = null;
+let timerId = null;
+let pendingBonus = 0;
+let overMode = 'fail';    // 'fail' | 'complete'
+
+/* Night state */
+let rapport = 0, nodeMap = {}, currentNode = 'start';
+let coffeeSel = { strength: 'strong', sweet: 'none' };
+let coffeeServed = false, radioTuned = false, secretDone = false;
+
+function setStatus(msg) { $('statusText').textContent = msg; }
+
+function startDay(idx, bonus) {
+  dayIdx = idx;
+  shift = 'DAY';
+  document.body.classList.remove('night');
+  rep = 60; budget = 500;
+  if (bonus) { rep = Math.min(100, rep + bonus); }
+  const d = DAYS[dayIdx];
+  queue = d.events.map(ev => ({ ...ev, leftSec: ev.patienceSec }));
+  occupied = new Set();
+  selectedId = queue.length ? queue[0].id : null;
+  rapport = 0; currentNode = 'start'; coffeeServed = false; radioTuned = false; secretDone = false;
+  coffeeSel = { strength: 'strong', sweet: 'none' };
+  nodeMap = {}; d.nightEpisode.nodes.forEach(n => nodeMap[n.id] = n);
+  persistSave();
+  if (timerId) clearInterval(timerId);
+  timerId = setInterval(tickDay, 1000);
+  $('daySelect').value = String(dayIdx);
+  setStatus(bonus ? `昨夜の秘密ログの報酬で REP +${bonus} から開始。${d.title} の昼シフトです。` : `${d.title} の昼シフト開始。宿泊客を選んで、希望タグに合う客室へ案内してください。`);
+  render();
+}
+
+function visibleQueue() { return queue.slice(0, 3); }
+
+function tickDay() {
+  if (shift !== 'DAY') return;
+  let changed = false;
+  const vis = visibleQueue();
+  vis.forEach(g => { g.leftSec -= 1; changed = true; });
+  const gone = vis.filter(g => g.leftSec <= 0);
+  gone.forEach(g => {
+    queue = queue.filter(q => q.id !== g.id);
+    rep = Math.max(0, rep + g.penaltyRep);
+    SFX.fail();
+    setStatus(g.kind === 'task' ? `「${g.title}」が時間切れになりました（REP ${g.penaltyRep}）。` : `${g.guestName} が待ちきれず離脱しました（REP ${g.penaltyRep}）。`);
+  });
+  if (queue.length === 0) { endDay(); return; }
+  if (!queue.some(g => g.id === selectedId)) selectedId = queue[0].id;
+  if (changed) render();
+}
+
+function endDay() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  if (rep <= 0 || budget < 0) {
+    overMode = 'fail';
+    $('overTitle').textContent = '営業終了';
+    $('overText').textContent = rep <= 0 ? '評判が尽きました。今夜の営業はここまでです。' : '予算が赤字になりました。今夜の営業はここまでです。';
+    $('overBtn').textContent = 'この泊をやり直す';
+    $('overScreen').classList.remove('hidden');
+    SFX.fail();
+    return;
+  }
+  enterNight();
+}
+
+function enterNight() {
+  shift = 'NIGHT';
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  document.body.classList.add('night');
+  SFX.bell();
+  setStatus('夜シフト開始。コーヒー・ラジオ・会話で打ち解け度を上げてください（ペナルティなし）。');
+  render();
+}
+
+/* ---------- Day actions ---------- */
+function selectedEvent() { return queue.find(g => g.id === selectedId) || null; }
+
+function assignRoom(room) {
+  const g = selectedEvent();
+  if (!g || g.kind !== 'checkin' || occupied.has(room.id)) return;
+  occupied.add(room.id);
+  queue = queue.filter(q => q.id !== g.id);
+  if (room.tags.includes(g.requestTag)) {
+    rep = Math.min(100, rep + g.rewardRep);
+    budget += g.rewardBudget;
+    SFX.good();
+    setStatus(`${g.guestName} を ${room.label} へご案内。希望どおりです（REP +${g.rewardRep} / +${g.rewardBudget} CR）。`);
+  } else {
+    rep = Math.max(0, rep + g.penaltyRep);
+    SFX.fail();
+    setStatus(`${g.guestName} を ${room.label} へご案内。希望（${g.requestTag}）とは違う部屋でした（REP ${g.penaltyRep}、予算の付与なし）。`);
+  }
+  selectedId = queue.length ? queue[0].id : null;
+  if (queue.length === 0) { endDay(); return; }
+  render();
+}
+
+function doUtil(kindBtn) {
+  const g = selectedEvent();
+  if (!g || g.kind !== 'checkin') return;
+  if (kindBtn === 'priority') {
+    budget -= 20; g.leftSec += 10; SFX.flap();
+    setStatus(`${g.guestName} を優先案内しました（-20 CR / 忍耐 +10s）。`);
+  } else {
+    budget -= 40; g.leftSec += 15; rep = Math.min(100, rep + 1); SFX.flap();
+    setStatus(`${g.guestName} へ遅延補償を行いました（-40 CR / 忍耐 +15s / REP +1）。`);
+  }
+  render();
+}
+
+function doTaskAction(ev, act) {
+  budget -= (act.cost || 0);
+  if (act.budget) budget += act.budget;
+  rep = Math.max(0, Math.min(100, rep + (act.rep || 0)));
+  if (act.patienceAll) queue.forEach(q => { if (q.id !== ev.id) q.leftSec = Math.max(1, q.leftSec + act.patienceAll); });
+  queue = queue.filter(q => q.id !== ev.id);
+  if ((act.rep || 0) >= 0) SFX.good(); else SFX.fail();
+  setStatus(`「${ev.title}」対応完了：${act.label}（${act.detail}）。`);
+  selectedId = queue.length ? queue[0].id : null;
+  if (queue.length === 0) { endDay(); return; }
+  render();
+}
+
+/* ---------- Night actions ---------- */
+function addRapport(n) { rapport = Math.max(0, Math.min(100, rapport + n)); checkSecret(); }
+function checkSecret() {
+  const ep = DAYS[dayIdx].nightEpisode;
+  if (!secretDone && rapport >= ep.rapportGoal) {
+    secretDone = true;
+    if (!saveData.secrets.includes(ep.secretUnlock.logId)) saveData.secrets.push(ep.secretUnlock.logId);
+    pendingBonus = ep.secretUnlock.bonusRep;
+    persistSave();
+    SFX.bell();
+    setStatus('秘密ログを解放しました。報酬は翌朝に反映されます。');
+  }
+}
+function chooseNode(next, delta) {
+  addRapport(delta);
+  currentNode = next;
+  SFX.flap();
+  render();
+}
+function serveCoffee() {
+  if (coffeeServed) return;
+  coffeeServed = true;
+  const ep = DAYS[dayIdx].nightEpisode;
+  const id = COFFEE_ID[coffeeSel.strength + '|' + coffeeSel.sweet];
+  const hit = id === ep.preferredCoffee;
+  addRapport(hit ? 25 : 8);
+  SFX.pour();
+  setStatus(hit ? 'コーヒーは客の好みに合いました（RAPPORT +25）。' : 'コーヒーを出しました（RAPPORT +8）。好みとは少し違ったようです。');
+  render();
+}
+function tuneRadio(chId) {
+  if (radioTuned) return;
+  radioTuned = true;
+  const ep = DAYS[dayIdx].nightEpisode;
+  const hit = chId === ep.preferredRadio;
+  addRapport(hit ? 20 : 6);
+  SFX.flap();
+  setStatus(hit ? '選曲が客の好みに合いました（RAPPORT +20）。' : 'ラジオを流しました（RAPPORT +6）。');
+  render();
+}
+function finishNight() {
+  const d = DAYS[dayIdx];
+  if (!saveData.clearedDays.includes(d.id)) saveData.clearedDays.push(d.id);
+  persistSave();
+  if (dayIdx + 1 < DAYS.length) {
+    const bonus = pendingBonus; pendingBonus = 0;
+    startDay(dayIdx + 1, bonus);
+  } else {
+    overMode = 'complete';
+    $('overTitle').textContent = '全泊程 完了';
+    $('overText').textContent = pendingBonus ? `最終夜の秘密ログ報酬 REP +${pendingBonus} を受け取りました。おつかれさまでした、コンシェルジュ。` : 'おつかれさまでした、コンシェルジュ。星の間のチェックインは、これにて完了です。';
+    if (pendingBonus) { rep = Math.min(100, rep + pendingBonus); pendingBonus = 0; }
+    $('overBtn').textContent = 'タイトルへ戻る';
+    $('overScreen').classList.remove('hidden');
+    SFX.bell();
+    render();
+  }
+}
+
+/* ---------- Render ---------- */
+function render() {
+  const d = DAYS[dayIdx];
+  const occPct = Math.round((occupied.size / ROOMS.length) * 100);
+  $('hudDay').textContent = d.day;
+  $('hudShift').textContent = shift;
+  $('hudShuttle').textContent = shift === 'DAY' ? d.shuttle : '--';
+  $('hudRep').textContent = rep;
+  $('hudOcc').textContent = occPct + '%';
+  $('hudBudget').textContent = budget + ' CR';
+  $('logCount').textContent = 'SECRETS: ' + saveData.secrets.length;
+  $('lobbyStrip').style.backgroundImage = `url('${shift === 'DAY' ? 'assets/orbital-lobby-day.jpg' : 'assets/orbital-counter-night.jpg'}')`;
+  $('dayView').classList.toggle('hidden', shift !== 'DAY');
+  $('nightView').classList.toggle('hidden', shift !== 'NIGHT');
+  $('skipNightBtn').classList.toggle('hidden', shift !== 'DAY');
+
+  if (shift === 'DAY') {
+    const gList = $('guestList'); gList.innerHTML = '';
+    visibleQueue().forEach(g => {
+      const pct = Math.max(0, Math.round((g.leftSec / g.patienceSec) * 100));
+      const div = document.createElement('div');
+      div.className = 'guest-card' + (g.kind === 'task' ? ' task' : '') + (g.id === selectedId ? ' selected' : '');
+      if (g.kind === 'checkin') {
+        div.innerHTML = `<div class="guest-flex"><img class="gimg" src="${g.img}" alt="" /><div style="flex:1;">
+          <div class="guest-head"><span>${g.guestName}</span><span>${g.leftSec}s</span></div>
+          <span class="tag">希望: ${g.requestTag}</span>
+          <div class="patience-bg"><div class="patience-fill" style="width:${pct}%;"></div></div></div></div>`;
+      } else {
+        div.innerHTML = `<div class="guest-head"><span>◆ ${g.title}</span><span>${g.leftSec}s</span></div>
+          <span class="tag">対応タスク</span>
+          <div class="patience-bg"><div class="patience-fill" style="width:${pct}%;"></div></div>`;
+      }
+      div.onclick = () => { selectedId = g.id; SFX.flap(); render(); };
+      gList.appendChild(div);
+    });
+    const rest = queue.length - visibleQueue().length;
+    $('waitingNote').textContent = rest > 0 ? `待機中: あと ${rest} 件（順にカウンターへ来ます）` : '';
+
+    const sel = selectedEvent();
+    const rGrid = $('roomGrid'); rGrid.innerHTML = '';
+    ROOMS.forEach(room => {
+      const isOcc = occupied.has(room.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'room-btn' + (isOcc ? ' occupied' : '');
+      btn.disabled = isOcc || !sel || sel.kind !== 'checkin';
+      btn.innerHTML = `<img class="room-img" src="${room.img}" alt="" /><strong>${room.label}</strong><span style="font-size:12px;">${room.tags.join(' / ')}${isOcc ? '（使用中）' : ''}</span>`;
+      btn.onclick = () => assignRoom(room);
+      rGrid.appendChild(btn);
+    });
+    const isTask = sel && sel.kind === 'task';
+    $('roomGrid').classList.toggle('hidden', !!isTask);
+    $('utilRow').classList.toggle('hidden', !!isTask || !sel);
+    $('rightTitle').textContent = isTask ? 'Task Actions (対応を選ぶ)' : 'Orbital Suites (客室へ割当)';
+    const ta = $('taskActions'); ta.innerHTML = '';
+    ta.classList.toggle('hidden', !isTask);
+    if (isTask) {
+      const img = document.createElement('img');
+      img.className = 'task-img'; img.src = sel.img; img.alt = '';
+      ta.appendChild(img);
+      sel.actions.forEach(act => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.innerHTML = `<strong>${act.label}</strong><br /><span style="font-size:12px;opacity:.8;">${act.detail}</span>`;
+        b.onclick = () => doTaskAction(sel, act);
+        ta.appendChild(b);
+      });
+    }
+  } else {
+    const ep = d.nightEpisode;
+    const node = nodeMap[currentNode];
+    $('nightPortrait').src = ep.img;
+    $('nightSpeaker').textContent = ep.guestName;
+    $('rapportLabel').textContent = `RAPPORT ${rapport} / ${ep.rapportGoal}`;
+    $('rapportFill').style.width = rapport + '%';
+    $('nightText').textContent = node ? node.text : '';
+    const ch = $('nightChoices'); ch.innerHTML = '';
+    if (node) node.choices.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = c.label;
+      b.onclick = () => chooseNode(c.next, c.rapportDelta);
+      ch.appendChild(b);
+    });
+    const ended = node && node.choices.length === 0;
+    $('nextDayRow').classList.toggle('hidden', !ended);
+    if (ended) $('nextDayBtn').textContent = dayIdx + 1 < DAYS.length ? '翌朝へ（次の泊）' : '最終夜を終える';
+    $('secretBox').innerHTML = secretDone
+      ? `秘密ログ解放: ${ep.secretUnlock.text}<br />（報酬 REP +${ep.secretUnlock.bonusRep} は翌朝に反映）`
+      : `秘密ログ: 未解放（RAPPORT ${ep.rapportGoal} 以上で解放）`;
+    // Coffee controls
+    const cs = $('coffeeStrength'); cs.innerHTML = '';
+    [['strong', '濃い'], ['normal', '普通']].forEach(([v, label]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.className = coffeeSel.strength === v ? 'active' : '';
+      b.disabled = coffeeServed;
+      b.onclick = () => { coffeeSel.strength = v; render(); };
+      cs.appendChild(b);
+    });
+    const cw = $('coffeeSweet'); cw.innerHTML = '';
+    [['none', '甘さなし'], ['sweet', '甘い']].forEach(([v, label]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.className = coffeeSel.sweet === v ? 'active' : '';
+      b.disabled = coffeeServed;
+      b.onclick = () => { coffeeSel.sweet = v; render(); };
+      cw.appendChild(b);
+    });
+    $('serveCoffeeBtn').disabled = coffeeServed;
+    $('serveCoffeeBtn').textContent = coffeeServed ? '提供済み' : 'コーヒーを淹れる';
+    const rg = $('radioGroup'); rg.innerHTML = '';
+    RADIO_CHANNELS.forEach(chDef => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = chDef.label;
+      b.disabled = radioTuned;
+      b.onclick = () => tuneRadio(chDef.id);
+      rg.appendChild(b);
+    });
+  }
+}
+
+/* ---------- Wiring ---------- */
+DAYS.forEach((d, i) => {
+  const o = document.createElement('option');
+  o.value = String(i); o.textContent = d.title;
+  $('daySelect').appendChild(o);
+});
+$('daySelect').onchange = e => startDay(Number(e.target.value), 0);
+$('resetBtn').onclick = () => startDay(dayIdx, 0);
+$('skipNightBtn').onclick = () => { if (shift === 'DAY') enterNight(); };
+$('priorityBtn').onclick = () => doUtil('priority');
+$('compBtn').onclick = () => doUtil('comp');
+$('serveCoffeeBtn').onclick = serveCoffee;
+$('nextDayBtn').onclick = finishNight;
+$('overBtn').onclick = () => {
+  $('overScreen').classList.add('hidden');
+  if (overMode === 'complete') { $('titleScreen').classList.remove('hidden'); syncContinue(); }
+  else startDay(dayIdx, 0);
+};
+function syncToggles() {
+  $('bgmBtn').textContent = 'BGM: ' + (bgmOn ? 'ON' : 'OFF');
+  $('bgmBtnGame').textContent = 'BGM: ' + (bgmOn ? 'ON' : 'OFF');
+  $('bgmBtn').classList.toggle('active', bgmOn);
+  $('bgmBtnGame').classList.toggle('active', bgmOn);
+  $('sfxBtn').textContent = 'SFX: ' + (sfxOn ? 'ON' : 'OFF');
+  $('sfxBtnTitle').textContent = 'SFX: ' + (sfxOn ? 'ON' : 'OFF');
+  $('sfxBtn').classList.toggle('active', sfxOn);
+  $('sfxBtnTitle').classList.toggle('active', sfxOn);
+}
+function toggleBgm() { bgmOn = !bgmOn; if (bgmOn) { audioEnsure(); bgmStart(); } else bgmStop(); syncToggles(); }
+function toggleSfx() { sfxOn = !sfxOn; syncToggles(); }
+$('bgmBtn').onclick = toggleBgm;
+$('bgmBtnGame').onclick = toggleBgm;
+$('sfxBtn').onclick = toggleSfx;
+$('sfxBtnTitle').onclick = toggleSfx;
+
+/* ---------- Title screen: 2-tap gate + 3x confirm ---------- */
+let gatePassed = false;
+function syncContinue() { $('startContinueBtn').classList.toggle('hidden', !hasProgress()); }
+let confirmStep = 0, confirmTarget = null;
+function askConfirm(text, onYes) {
+  confirmTarget = onYes;
+  $('modalText').textContent = text;
+  $('modalBack').classList.remove('hidden');
+}
+$('modalNo').onclick = () => { $('modalBack').classList.add('hidden'); confirmStep = 0; confirmTarget = null; };
+$('modalYes').onclick = () => {
+  $('modalBack').classList.add('hidden');
+  if (confirmTarget) { const f = confirmTarget; confirmTarget = null; f(); }
+};
+function gateTap(proceed) {
+  if (bgmOn && !gatePassed) {
+    audioEnsure(); bgmStart();
+    gatePassed = true;
+    $('gateNote').textContent = '音楽が流れました。もう一度押すと開始します。';
+    return;
+  }
+  proceed();
+}
+$('startNewBtn').onclick = () => gateTap(() => {
+  if (hasProgress()) {
+    confirmStep = 0;
+    const steps = [
+      'セーブデータがあります。はじめから始めると、解放済みの秘密ログと進行状況は消えます。よろしいですか？（確認 1/3）',
+      '本当に消してよろしいですか？（確認 2/3）',
+      '最後の確認です。セーブデータを消して、はじめから始めますか？（確認 3/3）'
+    ];
+    const next = () => {
+      if (confirmStep >= 3) {
+        saveData = { secrets: [], lastDayIdx: 0, clearedDays: [] };
+        pendingBonus = 0;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+        $('titleScreen').classList.add('hidden');
+        startDay(0, 0);
+        return;
+      }
+      askConfirm(steps[confirmStep], () => { confirmStep++; next(); });
+    };
+    next();
+  } else {
+    $('titleScreen').classList.add('hidden');
+    startDay(0, 0);
+  }
+});
+$('startContinueBtn').onclick = () => gateTap(() => {
+  $('titleScreen').classList.add('hidden');
+  startDay(Math.min(saveData.lastDayIdx || 0, DAYS.length - 1), 0);
+});
+
+/* ---------- Init (behind title screen) ---------- */
+syncToggles();
+syncContinue();
+startDay(dayIdx, 0);
+if (timerId) { clearInterval(timerId); timerId = null; }
+</script>
+</body>
+</html>
