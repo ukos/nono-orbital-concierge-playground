@@ -324,7 +324,7 @@
         <button id="sfxBtnTitle" class="active">SFX: ON</button>
       </div>
       <div id="gateNote" class="gate-note"></div>
-      <div class="version" style="color:#f4ead5;">ORBITAL CONCIERGE v0.1.2</div>
+      <div class="version" style="color:#f4ead5;">ORBITAL CONCIERGE v0.2.0</div>
     </div>
   </div>
 </div>
@@ -426,7 +426,7 @@
     <span id="statusText">宿泊客を選んで、希望タグに合う客室へ案内してください。</span>
     <span id="logCount">SECRETS: 0</span>
   </div>
-  <div class="version">ORBITAL CONCIERGE v0.1.2</div>
+  <div class="version">ORBITAL CONCIERGE v0.2.0</div>
 </div>
 
 <script>
@@ -441,6 +441,8 @@ const ROOMS = [
   { id: 'r301', label: 'ROOM 301', tags: ['quiet', 'view'], img: 'assets/orbital-room-301.jpg' },
   { id: 'r302', label: 'SUITE 302', tags: ['suite'], img: 'assets/orbital-room-302.jpg' }
 ];
+const ROOM_303 = { id: 'r303', label: 'SUITE 303 天窓スイート', tags: ['suite', 'quiet'], img: 'assets/orbital-room-spare.jpg' };
+function activeRooms() { return dayIdx >= 2 ? ROOMS.concat([ROOM_303]) : ROOMS; }
 
 const DAYS = [
   {
@@ -517,6 +519,126 @@ const DAYS = [
         { id: 'n_end', text: '「……やっぱり、このホテルを選んでよかったよ。また地上から手紙を書くさ。」', choices: [] }
       ],
       secretUnlock: { logId: 'log_mirai_flapboard', text: 'ミライは退職後、地上ターミナルの時計台に旧式フラップ案内板を寄贈した。', bonusRep: 12 }
+    }
+  },
+  {
+    id: 'day_003_comet_stowaway', day: 3, title: '第3夜：彗星を売る密航者',
+    shuttle: 'OS-11 ON TIME',
+    events: [
+      { kind: 'checkin', id: 'd3_ev1', guestName: '宝石商・エレナ', img: 'assets/orbital-guest-elena.jpg', requestTag: 'suite', patienceSec: 30, rewardBudget: 170, rewardRep: 9, penaltyRep: -9 },
+      { kind: 'checkin', id: 'd3_ev2', guestName: '学者・ハル', img: 'assets/orbital-guest-haru-front.jpg', requestTag: 'quiet', patienceSec: 32, rewardBudget: 110, rewardRep: 7, penaltyRep: -7 },
+      { kind: 'task', id: 't_key', title: 'ロビーでマスターキーを拾った', img: 'assets/orbital-prop-key.jpg', patienceSec: 46, penaltyRep: -5,
+        actions: [
+          { label: '金庫に保管し、記録に残す', detail: 'REP +3', cost: 0, rep: 3, flag: 'stored' },
+          { label: 'フロントの引き出しにしまい、メモを残す', detail: 'REP +1', cost: 0, rep: 1, flag: 'drawer' },
+          { label: '後回しにする', detail: 'REP -3', cost: 0, rep: -3, flag: 'missed' }
+        ] },
+      { kind: 'checkin', id: 'd3_ev4', guestName: '映画監督・ケン', img: 'assets/orbital-guest-ken.jpg', requestTag: 'view', patienceSec: 28, rewardBudget: 140, rewardRep: 8, penaltyRep: -8 },
+      { kind: 'checkin', id: 'd3_noa', guestName: 'ノア（予約なし）', img: 'assets/orbital-guest-noa.jpg', requestTag: 'view', patienceSec: 34, rewardBudget: 0, rewardRep: 8, penaltyRep: -8 },
+      { kind: 'task', id: 't_dome', title: '観測ドームの結露・曇り警報', img: 'assets/orbital-room-301.jpg', patienceSec: 48, penaltyRep: -5,
+        actions: [
+          { label: '結露を拭き取り、予定どおり星図の上映会を開く', detail: '-20 CR / REP +3 / 全員の忍耐 +8s', cost: 20, rep: 3, patienceAll: 8 },
+          { label: '除湿機をフル稼働させ、上映会に間に合わせる', detail: '-40 CR / REP +1 / 全員の忍耐 +12s', cost: 40, rep: 1, patienceAll: 12 },
+          { label: '曇りが引くまで、案内板と館内放送で知らせる', detail: 'REP +2', cost: 0, rep: 2 }
+        ] },
+      { kind: 'checkin', id: 'd3_ev7', guestName: '建築家・リオ', img: 'assets/orbital-guest-rio.jpg', requestTag: 'quiet', patienceSec: 28, rewardBudget: 120, rewardRep: 7, penaltyRep: -7 }
+    ],
+    nightEpisode: {
+      guestName: 'ノア', img: 'assets/orbital-guest-noa.jpg', bg: 'assets/orbital-lobby-night.jpg',
+      preferredCoffee: 'strong_sweet', preferredRadio: 'rain', rapportGoal: 60,
+      nodes: [
+        { id: 'start', text: '鞄を足元に置いたまま、ノアは天窓の外を見上げている。「……さっきは、ありがとうございました。明日、人生が決まってしまうのに」', choices: [
+          { label: '大事な夜だと、昼間言っていましたね', rapportDelta: 12, next: 'n1' },
+          { label: '……（静かにカップを置く）', rapportDelta: 8, next: 'n1' },
+          { label: 'まず、温かいものをどうぞ', rapportDelta: 6, next: 'n1' } ] },
+        { id: 'n1', text: '「ぼく、新彗星を見つけたんです。小さな観測所で、三年かけて。明日、その命名権を買いたいという会社がここへ来ます。……運賃がなくて、貨物室に隠れて来ました」', choices: [
+          { label: 'おめでとうございます。……でも、嬉しくなさそうですね', rapportDelta: 12, next: 'n2' },
+          { label: '三年も。すごい根気ですね', rapportDelta: 8, next: 'n2' },
+          { label: '命名権って、売れるものなんですか', rapportDelta: 6, next: 'n2' } ] },
+        { id: 'n2', text: '「お金は必要です。観測所を続けるために。でも……決めた名前があったんです。母の名です。売ってしまったら、二度と付けられない」', choices: [
+          { label: 'お母さまなら、なんて言うと思いますか', rapportDelta: 11, next: 'n_end' },
+          { label: '観測所と名前、どちらがお母さまの遺産ですか', rapportDelta: 8, next: 'n_end' },
+          { label: '今夜は、結論を出さなくても', rapportDelta: 5, next: 'n_end' } ] },
+        { id: 'n_end', text: '「……すみません、独り言が過ぎました」夜明け前、鞄ひとつで彼はロビーを出ていった。', choices: [] }
+      ],
+      secretText: 'ノアは長い沈黙のあと、小さく笑った。「……やめます、売るの。名前は母のものにします。運賃は、観測所で働いて返します。……ねえ、明日の朝、晴れますかね」',
+      secretUnlock: { logId: 'log_noa_comet', text: 'ノアの彗星は、母の名で登録された。', bonusRep: 10 }
+    }
+  },
+  {
+    id: 'day_004_the_key_owner', day: 4, title: '第4夜：鍵の持ち主',
+    shuttle: 'OS-2 ON TIME',
+    events: [
+      { kind: 'checkin', id: 'd4_ev1', guestName: '外交官・ヴァンス', img: 'assets/orbital-guest-vance.jpg', requestTag: 'quiet', patienceSec: 34, rewardBudget: 120, rewardRep: 8, penaltyRep: -8 },
+      { kind: 'checkin', id: 'd4_ev2', guestName: '船長・ミライ', img: 'assets/orbital-guest-mirai.jpg', requestTag: 'view', patienceSec: 32, rewardBudget: 130, rewardRep: 8, penaltyRep: -8 },
+      { kind: 'task', id: 't_service', title: 'ルームサービス：スイートへ夜食を', img: 'assets/orbital-bellboy-robot.jpg', patienceSec: 44, penaltyRep: -4,
+        actions: [
+          { label: 'ベルボーイ・ロボに星形クッキーを添えて運ばせる', detail: '-20 CR / REP +4', cost: 20, rep: 4 },
+          { label: '自分で届ける', detail: 'REP +3 / 予算 +20 CR / 全員の忍耐 -5s', cost: 0, rep: 3, budget: 20, patienceAll: -5 },
+          { label: '通常どおりロボに任せる', detail: '-10 CR / REP +2', cost: 10, rep: 2 }
+        ] },
+      { kind: 'checkin', id: 'd4_ev4', guestName: '音楽家・ソラ', img: 'assets/orbital-guest-sora.jpg', requestTag: 'quiet', patienceSec: 30, rewardBudget: 120, rewardRep: 8, penaltyRep: -8 },
+      { kind: 'checkin', id: 'd4_ev5', guestName: '科学者・イオ', img: 'assets/orbital-guest-io.jpg', requestTag: 'suite', patienceSec: 28, rewardBudget: 180, rewardRep: 10, penaltyRep: -10 },
+      { kind: 'task', id: 't_pipe', title: '館内トラブル：配管から異音の苦情', img: 'assets/orbital-prop-bell.jpg', patienceSec: 46, penaltyRep: -5,
+        actions: [
+          { label: '技術員を手配する', detail: '-50 CR / REP +3', cost: 50, rep: 3 },
+          { label: '苦情の客を空室へ移ってもらう', detail: '-30 CR / REP +4', cost: 30, rep: 4 },
+          { label: '自分で確認に行く', detail: 'REP +2 / 全員の忍耐 -5s', cost: 0, rep: 2, patienceAll: -5 }
+        ] },
+      { kind: 'checkin', id: 'd4_ev7', guestName: '映画スター・ルナ', img: 'assets/orbital-guest-luna.jpg', requestTag: 'view', patienceSec: 26, rewardBudget: 160, rewardRep: 10, penaltyRep: -10 }
+    ],
+    nightEpisode: {
+      guestName: '学者・ハル', img: 'assets/orbital-guest-haru-front.jpg',
+      preferredCoffee: 'mild', preferredRadio: 'jazz_noir', rapportGoal: 65,
+      nodesByFlag: {
+        stored: [
+          { id: 'start', text: 'ハルは資料ファイルを閉じ、正面からこちらを見て座った。「今夜は、聞きたいことがあって残りました。……このホテルの人たちは、落とし物をどう扱いますか」', choices: [
+            { label: '金庫で保管し、記録に残します', rapportDelta: 13, next: 'n1' },
+            { label: '……なぜ、そんなことを', rapportDelta: 7, next: 'n1' },
+            { label: 'まず、コーヒーをどうぞ', rapportDelta: 6, next: 'n1' } ] },
+          { id: 'n1', text: '「実は私、鍵をなくしたんです。真鍮のマスターキー。……ゆうべ、このロビーで」', choices: [
+            { label: '心当たりがあります。少々お待ちを', rapportDelta: 13, next: 'n2' },
+            { label: 'マスターキー、ですか……', rapportDelta: 6, next: 'n2' } ] },
+          { id: 'n2', text: '鍵を受け取ると、彼女は初めて心から笑った。「ありがとう。……私、査察官なんです。このホテルを残すかどうか、それを決める役目で来ていました」', choices: [
+            { label: '結論は、出ましたか', rapportDelta: 9, next: 'n_end' },
+            { label: '……どうぞ、最後まで見ていってください', rapportDelta: 8, next: 'n_end' },
+            { label: '鍵で、私たちを試したんですね', rapportDelta: 7, next: 'n_end' } ] },
+          { id: 'n_end', text: '「今夜のところは、ここまでにしましょう。……鍵、ありがとうございました」彼女は静かに立ち上がった。', choices: [] }
+        ],
+        drawer: [
+          { id: 'start', text: 'ハルは資料ファイルを閉じ、正面からこちらを見て座った。「今夜は、聞きたいことがあって残りました。……このホテルの人たちは、落とし物をどう扱いますか」', choices: [
+            { label: '記録に残し、フロントで預かっています', rapportDelta: 9, next: 'n1' },
+            { label: '……なぜ、そんなことを', rapportDelta: 7, next: 'n1' },
+            { label: 'まず、コーヒーをどうぞ', rapportDelta: 6, next: 'n1' } ] },
+          { id: 'n1', text: '「実は私、鍵をなくしたんです。真鍮のマスターキー。……ゆうべ、このロビーで」', choices: [
+            { label: '……フロントの引き出しに、預かっています', rapportDelta: 9, next: 'n2' },
+            { label: 'マスターキー、ですか……', rapportDelta: 6, next: 'n2' } ] },
+          { id: 'n2', text: '鍵を受け取ると、彼女は初めて心から笑った。「ありがとう。……私、査察官なんです。このホテルを残すかどうか、それを決める役目で来ていました」', choices: [
+            { label: '結論は、出ましたか', rapportDelta: 9, next: 'n_end' },
+            { label: '……どうぞ、最後まで見ていってください', rapportDelta: 8, next: 'n_end' },
+            { label: '鍵で、私たちを試したんですね', rapportDelta: 7, next: 'n_end' } ] },
+          { id: 'n_end', text: '「今夜のところは、ここまでにしましょう。……鍵、ありがとうございました」彼女は静かに立ち上がった。', choices: [] }
+        ],
+        missed: [
+          { id: 'start', text: 'ハルは資料ファイルを閉じ、正面からこちらを見て座った。「今夜は、聞きたいことがあって残りました。……このホテルの人たちは、落とし物をどう扱いますか」', choices: [
+            { label: '……正直にお話しします', rapportDelta: 6, next: 'n1' },
+            { label: '……なぜ、そんなことを', rapportDelta: 5, next: 'n1' },
+            { label: 'まず、コーヒーをどうぞ', rapportDelta: 4, next: 'n1' } ] },
+          { id: 'n1', text: '「実は私、鍵をなくしたんです。真鍮のマスターキー。……ゆうべ、このロビーで」', choices: [
+            { label: '……すみません。ゆうべ、後回しにしてしまいました', rapportDelta: 6, next: 'n2' },
+            { label: 'マスターキー、ですか……', rapportDelta: 4, next: 'n2' } ] },
+          { id: 'n2', text: '鍵は見つからなかった。彼女は静かに首を振った。「いいんです。……私、査察官なんです。このホテルを残すかどうか、それを決める役目で来ていました」', choices: [
+            { label: '結論は、出ましたか', rapportDelta: 6, next: 'n_end' },
+            { label: '……どうぞ、最後まで見ていってください', rapportDelta: 5, next: 'n_end' },
+            { label: '鍵で、私たちを試したんですね', rapportDelta: 4, next: 'n_end' } ] },
+          { id: 'n_end', text: '「……結論は、まだ決めていません。けれど、このカウンターの灯りは、もう少し点けておこうと思います」鍵の行方は、結局わからなかった。', choices: [] }
+        ]
+      },
+      secretTextByFlag: {
+        stored: '「結論は決まりました。このホテルは残します。……理由は鍵じゃありません。ゆうべの密航者、今朝の船長。去り際の客がみんな、笑っていたからです。……チェックアウトは、また今度にします。常連として、ね」',
+        drawer: '「結論は決まりました。このホテルは残します。……理由は鍵じゃありません。ゆうべの密航者、今朝の船長。去り際の客がみんな、笑っていたからです。……鍵の記録は、次は最初から正確に。期待していますから」'
+      },
+      secretUnlock: { logId: 'log_haru_inspector', text: '査察の結論：ホテルは存続。理由は「去り際の客がみんな、笑っていたから」。', bonusRep: 15 }
     }
   }
 ];
@@ -600,6 +722,8 @@ let overMode = 'fail';    // 'fail' | 'complete'
 
 /* Night state */
 let rapport = 0, nodeMap = {}, currentNode = 'start';
+let keyFlag = null;      // 'stored' | 'drawer' | 'missed' (day 3 key task)
+let noaGuided = false;   // day 3: Noa successfully checked in
 let coffeeSel = { strength: 'strong', sweet: 'none' };
 let coffeeServed = false, radioTuned = false, secretDone = false;
 
@@ -617,12 +741,17 @@ function startDay(idx, bonus) {
   selectedId = queue.length ? queue[0].id : null;
   rapport = 0; currentNode = 'start'; coffeeServed = false; radioTuned = false; secretDone = false;
   coffeeSel = { strength: 'strong', sweet: 'none' };
-  nodeMap = {}; d.nightEpisode.nodes.forEach(n => nodeMap[n.id] = n);
+  if (d.id === 'day_003_comet_stowaway') { noaGuided = false; keyFlag = null; }
+  if (d.id === 'day_004_the_key_owner' && !keyFlag) keyFlag = 'drawer';
+  const ep0 = d.nightEpisode;
+  const nodeList = ep0.nodesByFlag ? (ep0.nodesByFlag[keyFlag || 'drawer'] || ep0.nodesByFlag.drawer) : ep0.nodes;
+  nodeMap = {}; nodeList.forEach(n => nodeMap[n.id] = n);
   persistSave();
   if (timerId) clearInterval(timerId);
   timerId = setInterval(tickDay, 1000);
   $('daySelect').value = String(dayIdx);
-  setStatus(bonus ? `昨夜の秘密ログの報酬で REP +${bonus} から開始。${d.title} の昼シフトです。` : `${d.title} の昼シフト開始。宿泊客を選んで、希望タグに合う客室へ案内してください。`);
+  const note303 = d.id === 'day_003_comet_stowaway' ? ' 本日より303号室（天窓スイート）が加わりました。' : '';
+  setStatus((bonus ? `昨夜の秘密ログの報酬で REP +${bonus} から開始。${d.title} の昼シフトです。` : `${d.title} の昼シフト開始。宿泊客を選んで、希望タグに合う客室へ案内してください。`) + note303);
   render();
 }
 
@@ -636,6 +765,7 @@ function tickDay() {
   const gone = vis.filter(g => g.leftSec <= 0);
   gone.forEach(g => {
     queue = queue.filter(q => q.id !== g.id);
+    if (g.id === 't_key' && !keyFlag) keyFlag = 'missed';
     rep = Math.max(0, rep + g.penaltyRep);
     SFX.fail();
     setStatus(g.kind === 'task' ? `「${g.title}」が時間切れになりました（REP ${g.penaltyRep}）。` : `${g.guestName} が待ちきれず離脱しました（REP ${g.penaltyRep}）。`);
@@ -662,6 +792,9 @@ function endDay() {
 function enterNight() {
   shift = 'NIGHT';
   if (timerId) { clearInterval(timerId); timerId = null; }
+  if (DAYS[dayIdx].id === 'day_003_comet_stowaway' && !noaGuided && nodeMap['start']) {
+    nodeMap['start'] = { ...nodeMap['start'], text: '鞄を足元に置いたまま、ノアは天窓の外を見上げている。「……まだ、ここにいていいですか。明日、人生が決まってしまうのに」' };
+  }
   document.body.classList.add('night');
   SFX.bell();
   setStatus('夜シフト開始。コーヒー・ラジオ・会話で打ち解け度を上げてください（ペナルティなし）。');
@@ -679,8 +812,11 @@ function assignRoom(room) {
   if (room.tags.includes(g.requestTag)) {
     rep = Math.min(100, rep + g.rewardRep);
     budget += g.rewardBudget;
+    if (g.id === 'd3_noa') noaGuided = true;
     SFX.good();
-    setStatus(`${g.guestName} を ${room.label} へご案内。希望どおりです（REP +${g.rewardRep} / +${g.rewardBudget} CR）。`);
+    setStatus(g.rewardBudget > 0
+      ? `${g.guestName} を ${room.label} へご案内。希望どおりです（REP +${g.rewardRep} / +${g.rewardBudget} CR）。`
+      : `${g.guestName} を ${room.label} へご案内。希望どおりです（REP +${g.rewardRep}、予算は増えませんでした）。`);
   } else {
     rep = Math.max(0, rep + g.penaltyRep);
     SFX.fail();
@@ -705,6 +841,7 @@ function doUtil(kindBtn) {
 }
 
 function doTaskAction(ev, act) {
+  if (act.flag) keyFlag = act.flag;
   budget -= (act.cost || 0);
   if (act.budget) budget += act.budget;
   rep = Math.max(0, Math.min(100, rep + (act.rep || 0)));
@@ -779,7 +916,7 @@ function finishNight() {
 /* ---------- Render ---------- */
 function render() {
   const d = DAYS[dayIdx];
-  const occPct = Math.round((occupied.size / ROOMS.length) * 100);
+  const occPct = Math.round((occupied.size / activeRooms().length) * 100);
   $('hudDay').textContent = d.day;
   $('hudShift').textContent = shift;
   $('hudShuttle').textContent = shift === 'DAY' ? d.shuttle : '--';
@@ -787,7 +924,7 @@ function render() {
   $('hudOcc').textContent = occPct + '%';
   $('hudBudget').textContent = budget + ' CR';
   $('logCount').textContent = 'SECRETS: ' + saveData.secrets.length;
-  $('lobbyStrip').style.backgroundImage = `url('${shift === 'DAY' ? 'assets/orbital-lobby-day.jpg' : 'assets/orbital-counter-night.jpg'}')`;
+  $('lobbyStrip').style.backgroundImage = `url('${shift === 'DAY' ? 'assets/orbital-lobby-day.jpg' : (d.nightEpisode.bg || 'assets/orbital-counter-night.jpg')}')`;
   $('dayView').classList.toggle('hidden', shift !== 'DAY');
   $('nightView').classList.toggle('hidden', shift !== 'NIGHT');
   $('skipNightBtn').classList.toggle('hidden', shift !== 'DAY');
@@ -816,7 +953,7 @@ function render() {
 
     const sel = selectedEvent();
     const rGrid = $('roomGrid'); rGrid.innerHTML = '';
-    ROOMS.forEach(room => {
+    activeRooms().forEach(room => {
       const isOcc = occupied.has(room.id);
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -851,7 +988,9 @@ function render() {
     $('nightSpeaker').textContent = ep.guestName;
     $('rapportLabel').textContent = `RAPPORT ${rapport} / ${ep.rapportGoal}`;
     $('rapportFill').style.width = rapport + '%';
-    $('nightText').textContent = node ? node.text : '';
+    const ended0 = node && node.choices.length === 0;
+    const secretTxt = ep.secretTextByFlag ? ep.secretTextByFlag[keyFlag || 'drawer'] : ep.secretText;
+    $('nightText').textContent = node ? ((ended0 && secretDone && secretTxt) ? secretTxt : node.text) : '';
     const ch = $('nightChoices'); ch.innerHTML = '';
     if (node) node.choices.forEach(c => {
       const b = document.createElement('button');
